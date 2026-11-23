@@ -20,7 +20,14 @@ int selectedOption = 0;
 Text scoreText(font);
 Text livesText(font);
 char powerup = '\0';
+const int WIDTH = 600, HEIGHT = 700;
 const int MENU = 0, PLAYING = 1, GAMEOVER = 2;
+const float PADDLE_WIDTH = 100.f;
+const float PADDLE_HEIGHT = 14.f;
+const float WIDE_PADDLE_WIDTH = 150.f;
+const float BALL_RADIUS = 6.f;
+const float BALL_SIZE = 12.f;
+const float PADDLE_Y = 650.f;
 int gamestate = MENU;
 int lives = 3;
 int dx = 0, dy = 0;
@@ -586,8 +593,8 @@ void drawbricks(RenderWindow& window) {
 
 
 }
-void initObjects() {
-	paddle.setPosition({ 250.f, 650.f });
+void initialiseObjects() {
+	paddle.setPosition({ 250.f, PADDLE_Y });
 	ball.setPosition({ 294.f, 638.f });
 }
 void movePaddle() {
@@ -711,11 +718,11 @@ void newgame() {
 	powerup = '\0';
 	wideactive = false;
 	widetimer = 0;
-	paddle.setSize({ 100.f, 14.f });
+	paddle.setSize({ PADDLE_WIDTH, PADDLE_HEIGHT });
 
 	starter();
 	loadlevel();
-	initObjects();
+	initialiseObjects();
 	gamestate = PLAYING;
 
 }
@@ -776,9 +783,9 @@ bool loadgame() {
 	powerup = '\0';
 	wideactive = false;
 	widetimer = 0;
-	paddle.setSize({ 100.f, 14.f });
+	paddle.setSize({ PADDLE_WIDTH, PADDLE_HEIGHT });
 
-	initObjects();
+	initialiseObjects();
 	return true;
 }
 
@@ -817,7 +824,7 @@ void updatewidepaddle() {
 		if (widetimer <= 0) {
 			wideactive = false;
 			widetimer = 0;
-			paddle.setSize({ 100.f, 14.f });
+			paddle.setSize({ PADDLE_WIDTH, PADDLE_HEIGHT });
 
 			if (paddleX > 500)
 				paddleX = 500;
@@ -828,7 +835,7 @@ void applypowerup() {
 	if (powerup == 'W') {
 		wideactive = true;
 		widetimer = 600;
-		paddle.setSize({ 150.f, 14.f });
+		paddle.setSize({ WIDE_PADDLE_WIDTH, PADDLE_HEIGHT });
 
 	}
 	else
@@ -1095,8 +1102,13 @@ void update() {
 	if (!gamestart)
 		ballX = paddleX + 44;
 
-	if (ballX < 0 || ballX > 588)
+	if (ballX < 0 || ballX > 588) {
 		dx = -dx;
+		if (ballX < 0)
+			ballX = 0;
+		if (ballX > 588)
+			ballX = 588;
+	}
 
 	if (ballY < 50) {
 		dy = -dy;
@@ -1108,34 +1120,46 @@ void update() {
 	if (ballX > 588)
 		ballX = 588;
 	if (!wideactive) {
-		if (dy > 0 && (ballY + 12 >= 650 && ballY <= 664) && (ballX >= paddleX - 12 && ballX <= paddleX + 100)) {
+		if (dy > 0 && (ballY + 12 >= PADDLE_Y && ballY <= 664) && (ballX >= paddleX - 12 && ballX <= paddleX + 100)) {
 			dy = -5;
 			ballY = 638;
-			if (ballX + 12 >= paddleX && ballX + 12 < paddleX + 25)
-				dx = -5;
-			else if (ballX + 12 >= paddleX + 25 && ballX + 12 < paddleX + 50)
+			int part = (ballX + 6 - paddleX) * 4 / PADDLE_WIDTH;
+
+			if (part < 0)
+				part = 0;
+			if (part > 3)
+				part = 3;
+			if (part == 0)
+				dx = -6;
+			else if (part == 1)
 				dx = -3;
-			else if (ballX + 12 >= paddleX + 50 && ballX + 12 < paddleX + 75)
+			else if (part == 2)
 				dx = 3;
-			else if (ballX + 12 >= paddleX + 75 && ballX <= paddleX + 100)
-				dx = 5;
+			else if (part == 3)
+				dx = 6;
 		}
 	}
 	else {
-		if (dy > 0 && (ballY + 12 >= 650 && ballY <= 664) &&
+		if (dy > 0 && (ballY + 12 >= PADDLE_Y && ballY <= 664) &&
 			(ballX >= paddleX - 12 && ballX <= paddleX + 150)) {
 
 			dy = -5;
 			ballY = 638;
 
-			if (ballX + 12 >= paddleX && ballX + 12 < paddleX + 37.5)
-				dx = -5;
-			else if (ballX + 12 >= paddleX + 37.5 && ballX + 12 < paddleX + 75)
+			int part = (ballX + 6 - paddleX) * 4 / WIDE_PADDLE_WIDTH;
+
+			if (part < 0)
+				part = 0;
+			if (part > 3)
+				part = 3;
+			if (part == 0)
+				dx = -6;
+			else if (part == 1)
 				dx = -3;
-			else if (ballX + 12 >= paddleX + 75 && ballX + 12 < paddleX + 112.5)
+			else if (part == 2)
 				dx = 3;
-			else if (ballX + 12 >= paddleX + 112.5 && ballX  <= paddleX + 150)
-				dx = 5;
+			else if (part == 3)
+				dx = 6;
 		}
 	}
 
@@ -1300,7 +1324,7 @@ int main() {
 
 
 
-	RenderWindow window(VideoMode({ 600,700 }), "Block Buster");
+	RenderWindow window(VideoMode({ WIDTH,HEIGHT }), "Block Buster");
 	if (!font.openFromFile("arial.ttf")) {
 		cout << "Font loading failed.";
 		return 1;
@@ -1321,7 +1345,7 @@ int main() {
 	livesText.setPosition({ 450.f, 15.f });
 	window.setFramerateLimit(60);
 
-	initObjects();
+	initialiseObjects();
 
 
 	while (window.isOpen()) {
@@ -1352,6 +1376,7 @@ int main() {
 
 
 	}
+
 
 
 
