@@ -44,12 +44,11 @@ bool won = false;
 RectangleShape paddle({ 100.f, 14.f });
 RectangleShape powerShape({ 25.f, 20.f });
 CircleShape ball(6.f);
-void starter() {
+void starter() //generates a random level and saves it to another file i.e. level.txt
+{
 	ofstream out("level.txt");
 	int rows = 8, cols = 10;
 	int temp;
-	srand(time(0));
-
 	if (out.is_open()) {
 		out << rows << " " << cols << endl;
 
@@ -68,7 +67,8 @@ void starter() {
 		cout << "Error opening file.\n";
 	}
 }
-void loadlevel() {
+void loadlevel() //Loads the level from the file level.txt or makes a new one if the file is not present
+{
 	ifstream fin("level.txt");
 	if (!fin.is_open()) {
 		cout << "Error opening file";
@@ -619,7 +619,8 @@ void movePaddle() {
 
 	}
 }
-void initalmoveball(int& dx, int& dy) {
+void initialmoveball(int& dx, int& dy) //sets initial movement of ball from the paddel when the game is started
+{
 
 	dy = -5;
 	if (rand() % 2)
@@ -633,7 +634,8 @@ void initalmoveball(int& dx, int& dy) {
 void spawnpowerup(float x, float y);
 
 
-bool brickcollision() {
+bool brickcollision() //checks if the ball hits a brick and updates the brick accordingly
+{
 	bool hit = false;
 	int temp[4][2];
 	int f = 0;
@@ -703,7 +705,8 @@ bool brickcollision() {
 	return hit;
 }
 
-void newgame() {
+void newgame() //it starts a new game as the name suggests it ;)
+{
 	score = 0;
 	lives = 3;
 	gamestart = false;
@@ -727,7 +730,8 @@ void newgame() {
 
 }
 
-void savegame() {
+void savegame() //saves the game state to file savegame.txt. You're seriously reading this comment? (6_6)
+{
 	ofstream out("savegame.txt");
 	if (!out.is_open()) {
 		cout << "Error opening save file";
@@ -738,7 +742,8 @@ void savegame() {
 
 	out << score << " " << lives << endl;
 
-	for (int i = 0; i < rows; i++) {
+	for (int i = 0; i < rows; i++)
+	{
 		for (int j = 0; j < cols; j++) {
 			out << bricks[i][j] << " ";
 		}
@@ -746,7 +751,8 @@ void savegame() {
 	}
 	out.close();
 }
-bool loadgame() {
+bool loadgame() //loads game from savegame.txt. Seriously, you're still reading this comment? (6_6)  too much free time, huh? (6_6)
+{
 	ifstream fin("savegame.txt");
 
 	if (!fin.is_open()) {
@@ -789,7 +795,8 @@ bool loadgame() {
 	return true;
 }
 
-bool allBricksDestroyed() {
+bool allBricksDestroyed() //checks if all bricks destroyed or not
+{
 	for (int i = 0; i < rows; i++) {
 		for (int j = 0; j < cols; j++) {
 			if (bricks[i][j])
@@ -799,7 +806,8 @@ bool allBricksDestroyed() {
 	return true;
 }
 
-void spawnpowerup(float x, float y) {
+void spawnpowerup(float x, float y) //The bonus task for 5 number ;) Spawns a powerup at the given coordinates with a 20% chance. The powerup can be either a wide paddle or an extra life.
+{
 	if (!power) {
 		int temp = rand() % 5;
 		if (temp == 3) {
@@ -817,7 +825,8 @@ void spawnpowerup(float x, float y) {
 
 	}
 }
-void updatewidepaddle() {
+void updatewidepaddle() //The first power-up for bonus task. Updates the wide paddle powerup if it is active. It decreases the timer and resets the paddle size when the timer runs out.
+{
 	if (wideactive) {
 		widetimer--;
 
@@ -831,7 +840,8 @@ void updatewidepaddle() {
 		}
 	}
 }
-void applypowerup() {
+void applypowerup() //it is a function which applies the powerup when the paddle collides with it. If the powerup is a wide paddle, it activates the wide paddle effect and sets the timer. If it's an extra life, it increases the player's lives.
+{
 	if (powerup == 'W') {
 		wideactive = true;
 		widetimer = 600;
@@ -841,7 +851,8 @@ void applypowerup() {
 	else
 		lives++;
 }
-void updatepowerup() {
+void updatepowerup() //it updates powers for padel. it checks for collision with the paddle and deactivates the powerup if it goes off-screen. It also moves the powerup downwards if it is active and not colliding with the paddle.
+{
 	if (!power)
 		return;
 	bool collision = (powerx + 25 >= paddleX) && (powerx < paddleX + 100) && powery + 20 >= 650.f && powery <= 664.f;
@@ -858,10 +869,10 @@ void updatepowerup() {
 	if (powery > 700)
 		power = false;
 
-
 }
 
-void drawPowerUp(RenderWindow& window) {
+void drawPowerUp(RenderWindow& window)
+{
 	if (power) {
 		powerShape.setPosition({ powerx, powery });
 
@@ -992,42 +1003,50 @@ void drawGameOver(RenderWindow& window) {
 	window.display();
 }
 
-void handleinput(RenderWindow& window) {
+void handleinput(RenderWindow& window) //gets input from the user and updates the game and stats state accordingly
+{
 
 	while (const optional event = window.pollEvent()) {
 
-		if (event->is<Event::Closed>())
+		if (event->is<Event::Closed>()) //if the user closes the window, the game will close
 			window.close();
 
-		if (const auto* key = event->getIf<Event::KeyPressed>()) {
+		if (const auto* key = event->getIf<Event::KeyPressed>()) //if the user presses a key, it processes the key
+		{
 
 			switch (gamestate) {
 
-			case MENU: {
+			case MENU: //the functions inside this switch are only for the menu of the game
+			{
 
-				if (key->code == Keyboard::Key::Down ||
-					key->code == Keyboard::Key::S) {
+				if (key->code == Keyboard::Key::Down || key->code == Keyboard::Key::S) //if the key pressed is down or S, it moves the selected option down
+				{
 
 					selectedOption++;
 
-					if (selectedOption > 2)
+					if (selectedOption > 2) //the total number of buttons on menu is 3, so it rounds off to 0 if the selected option is greater than 2
 						selectedOption = 0;
 				}
 
 				if (key->code == Keyboard::Key::Up ||
-					key->code == Keyboard::Key::W) {
+					key->code == Keyboard::Key::W) // if the key pressed is up or W, it moves the selected option up
+				{
 
 					selectedOption--;
 
-					if (selectedOption < 0)
+					if (selectedOption < 0) //it rounds off to 2 if the selected option is less than 0
 						selectedOption = 2;
 				}
-				if (key->code == Keyboard::Key::Enter) {
-					if (selectedOption == 0) {
+				if (key->code == Keyboard::Key::Enter) //if the key pressed is enter, it calls the relative function
+				{
+					if (selectedOption == 0) //if the selected option is 0, it starts a new game
+					{
 						newgame();
 					}
-					else if (selectedOption == 1) {
-						if (loadgame()) {
+					else if (selectedOption == 1) //if the selected option is 1, it loads the game from the savegame.txt file and continues where the last game was left off
+					{
+						if (loadgame()) // if there is a savegame.txt file, it loads the game and continues where the last game was left off. If there is no savegame.txt file, it shows a message saying "No saved game found"
+						{
 							showNosave = false;
 							gamestate = PLAYING;
 						}
@@ -1035,7 +1054,8 @@ void handleinput(RenderWindow& window) {
 							showNosave = true;
 						}
 					}
-					else if (selectedOption == 2) {
+					else if (selectedOption == 2) //if the selected option is 2, it closes the game
+					{
 						window.close();
 					}
 
@@ -1043,8 +1063,10 @@ void handleinput(RenderWindow& window) {
 				break;
 			}
 
-			case PLAYING: {
-				if (key->code == Keyboard::Key::Escape) {
+			case PLAYING: //this case is for in-game functions. It checks for the escape key to save the game and return to the menu, and the space key to start the game if it hasn't started yet.
+			{
+				if (key->code == Keyboard::Key::Escape) //if escape is pressed, it saves the game and returns to the menu
+				{
 					savegame();
 					gamestate = MENU;
 					selectedOption = 0;
@@ -1052,13 +1074,15 @@ void handleinput(RenderWindow& window) {
 
 
 				if (!gamestart &&
-					key->code == Keyboard::Key::Space) {
+					key->code == Keyboard::Key::Space) // if the game hasn't started yet and the space key is pressed, it starts the game
+				{	
 					gamestart = true;
 				}
 				break;
 			}
 
-			case GAMEOVER: {
+			case GAMEOVER: //this case is for when the game is over. It checks for the enter key to return to the menu.
+			{
 				if (key->code == Keyboard::Key::Enter) {
 					gamestate = MENU;
 					selectedOption = 0;
@@ -1071,14 +1095,16 @@ void handleinput(RenderWindow& window) {
 	}
 }
 
-void update() {
+void update() //updates the game status. It updates the powerups (bonus content), moves the ball, checks for collisions with bricks and the paddle, and updates the game state accordingly
+{
 
 	updatepowerup();
 	updatewidepaddle();
 
 	ballX += dx;
 
-	if (brickcollision()) {
+	if (brickcollision()) //if the ball hits a brick and updates the brick accordingly in the horizontal direction
+	{
 		ballX -= dx;
 		dx = -dx;
 	}
@@ -1086,12 +1112,14 @@ void update() {
 
 	ballY += dy;
 
-	if (brickcollision()) {
+	if (brickcollision()) //if the ball hits a brick and updates the brick accordingly in the vertical direction
+	{
 		ballY -= dy;
 		dy = -dy;
 	}
 
-	if (allBricksDestroyed()) {
+	if (allBricksDestroyed()) // if all bricks are destroyed, it sets the game state to GAMEOVER and sets the won to true. It also clears the savegame.txt file.
+	{
 		won = true;
 		gamestate = GAMEOVER;
 		ofstream out("savegame.txt", ios::trunc);
@@ -1099,10 +1127,11 @@ void update() {
 	}
 
 	paddle.setPosition({ (float)paddleX, 650.f });
-	if (!gamestart)
+	if (!gamestart) // if the game hasn't started yet, it sets the ball position to be on top of the paddle
 		ballX = paddleX + 44;
 
-	if (ballX < 0 || ballX > 588) {
+	if (ballX < 0 || ballX > 588) // if the ball hits the left or right wall, it reverses the horizontal direction of the ball
+	{
 		dx = -dx;
 		if (ballX < 0)
 			ballX = 0;
@@ -1110,17 +1139,20 @@ void update() {
 			ballX = 588;
 	}
 
-	if (ballY < 50) {
+	if (ballY < 50) // if the ball hits the top wall, it reverses the vertical direction of the ball
+	{
 		dy = -dy;
 		ballY = 50;
 	}
 
-	if (ballX < 0)
+	if (ballX < 0) // if the ball hits the left wall, it sets the ball position to be on the left wall so that it doesn't go out of bounds
 		ballX = 0;
-	if (ballX > 588)
+	if (ballX > 588) // same as above but it is for the right wall
 		ballX = 588;
-	if (!wideactive) {
-		if (dy > 0 && (ballY + 12 >= PADDLE_Y && ballY <= 664) && (ballX >= paddleX - 12 && ballX <= paddleX + 100)) {
+	if (!wideactive) // if the wide paddle powerup is not active, it checks for collision with the normal paddle
+	{
+		if (dy > 0 && (ballY + 12 >= PADDLE_Y && ballY <= 664) && (ballX >= paddleX - 12 && ballX <= paddleX + 100))
+		{
 			dy = -5;
 			ballY = 638;
 			int part = (ballX + 6 - paddleX) * 4 / PADDLE_WIDTH;
@@ -1139,7 +1171,8 @@ void update() {
 				dx = 6;
 		}
 	}
-	else {
+	else // if the key pressed is up or W, it moves the selected option up
+	{
 		if (dy > 0 && (ballY + 12 >= PADDLE_Y && ballY <= 664) &&
 			(ballX >= paddleX - 12 && ballX <= paddleX + 150)) {
 
@@ -1165,7 +1198,8 @@ void update() {
 
 
 	ball.setPosition({ (float)ballX, (float)ballY });
-	if (ballY > 700) {
+	if (ballY > 700) // if the ball goes below the bottom of the screen, it decreases the player's lives by 1 and resets the game state accordingly. If the player has no lives left, it sets the game state to GAMEOVER and clears the savegame.txt file.
+	{
 		lives--;
 
 		if (lives <= 0) {
@@ -1322,7 +1356,7 @@ void drawMenu(RenderWindow& window) {
 
 int main() {
 
-
+	srand(time(0));
 
 	RenderWindow window(VideoMode({ WIDTH,HEIGHT }), "Block Buster");
 	if (!font.openFromFile("arial.ttf")) {
@@ -1347,10 +1381,7 @@ int main() {
 
 	initialiseObjects();
 
-
 	while (window.isOpen()) {
-
-
 
 		handleinput(window);
 		switch (gamestate) {
@@ -1360,7 +1391,7 @@ int main() {
 		}
 		case PLAYING: {
 			if (gamestart && gamestarted)
-				initalmoveball(dx, dy);
+				initialmoveball(dx, dy);
 			movePaddle();
 			update();
 			draw(window);
@@ -1372,14 +1403,7 @@ int main() {
 		}
 		}
 
-
-
-
 	}
-
-
-
-
 
 	return 0;
 }
