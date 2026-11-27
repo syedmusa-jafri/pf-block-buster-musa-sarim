@@ -36,9 +36,12 @@ int score = 0;
 int rows, cols;
 int widetimer = 0;
 float powerx, powery;
-float paddleX = 250.f;
-float ballX = 294.f;
-float ballY = 638.f;
+float initial_paddleX = 250.f;
+float paddleX = initial_paddleX;
+float initial_ballX = 294.f;
+float initial_ballY = 638.f;
+float ballX = initial_ballX;
+float ballY = initial_ballY;
 bool gamestart = false, gamestarted = true, showNosave = false, power = false, wideactive = false;
 bool won = false;
 RectangleShape paddle({ 100.f, 14.f });
@@ -714,9 +717,9 @@ void newgame() //it starts a new game as the name suggests it ;)
 	won = false;
 	dx = 0;
 	dy = 0;
-	paddleX = 250.f;
-	ballX = 294.f;
-	ballY = 638.f;
+	paddleX = initial_paddleX;
+	ballX = initial_ballX;
+	ballY = initial_ballY;
 	power = false;
 	powerup = '\0';
 	wideactive = false;
@@ -782,9 +785,9 @@ bool loadgame() //loads game from savegame.txt. Seriously, you're still reading 
 	gamestarted = true;
 	dx = 0;
 	dy = 0;
-	paddleX = 250.f;
-	ballX = 294.f;
-	ballY = 638.f;
+	paddleX = initial_paddleX;
+	ballX = initial_ballX;
+	ballY = initial_ballY;
 	power = false;
 	powerup = '\0';
 	wideactive = false;
@@ -855,10 +858,10 @@ void updatepowerup() //it updates powers for padel. it checks for collision with
 {
 	if (!power)
 		return;
-	bool collision = (powerx + 25 >= paddleX) && (powerx < paddleX + 100) && powery + 20 >= 650.f && powery <= 664.f;
+	bool collision = (powerx + 25 >= paddleX) && (powerx < paddleX + PADDLE_WIDTH) && powery + 20 >= PADDLE_Y && powery <= PADDLE_Y+PADDLE_HEIGHT;
 	if (wideactive)
-		collision = (powerx + 25 >= paddleX) && (powerx < paddleX + 150) && powery + 20 >= 650.f && powery <= 664.f;
-	if (powery <= 700 && !collision) {
+		collision = (powerx + 25 >= paddleX) && (powerx < paddleX + WIDE_PADDLE_WIDTH) && powery + 20 >= PADDLE_Y && powery <= PADDLE_Y+PADDLE_HEIGHT;
+	if (powery <= HEIGHT && !collision) {
 		powery += 3;
 	}
 
@@ -1075,7 +1078,7 @@ void handleinput(RenderWindow& window) //gets input from the user and updates th
 
 				if (!gamestart &&
 					key->code == Keyboard::Key::Space) // if the game hasn't started yet and the space key is pressed, it starts the game
-				{	
+				{
 					gamestart = true;
 				}
 				break;
@@ -1130,13 +1133,13 @@ void update() //updates the game status. It updates the powerups (bonus content)
 	if (!gamestart) // if the game hasn't started yet, it sets the ball position to be on top of the paddle
 		ballX = paddleX + 44;
 
-	if (ballX < 0 || ballX > 588) // if the ball hits the left or right wall, it reverses the horizontal direction of the ball
+	if (ballX < 0 || ballX > WIDTH-BALL_SIZE) // if the ball hits the left or right wall, it reverses the horizontal direction of the ball
 	{
 		dx = -dx;
 		if (ballX < 0)
 			ballX = 0;
-		if (ballX > 588)
-			ballX = 588;
+		if (ballX > WIDTH-BALL_SIZE)
+			ballX = WIDTH-BALL_SIZE;
 	}
 
 	if (ballY < 50) // if the ball hits the top wall, it reverses the vertical direction of the ball
@@ -1147,11 +1150,12 @@ void update() //updates the game status. It updates the powerups (bonus content)
 
 	if (ballX < 0) // if the ball hits the left wall, it sets the ball position to be on the left wall so that it doesn't go out of bounds
 		ballX = 0;
-	if (ballX > 588) // same as above but it is for the right wall
-		ballX = 588;
+	if (ballX > WIDTH-BALL_SIZE) // same as above but it is for the right wall
+		ballX = WIDTH-BALL_SIZE;
 	if (!wideactive) // if the wide paddle powerup is not active, it checks for collision with the normal paddle
 	{
-		if (dy > 0 && (ballY + 12 >= PADDLE_Y && ballY <= 664) && (ballX >= paddleX - 12 && ballX <= paddleX + 100))
+		if (dy > 0 && (ballY + BALL_SIZE >= PADDLE_Y && ballY <= (PADDLE_Y+PADDLE_HEIGHT)) && 
+			(ballX >= paddleX - BALL_SIZE && ballX <= paddleX + PADDLE_WIDTH))
 		{
 			dy = -5;
 			ballY = 638;
@@ -1173,8 +1177,8 @@ void update() //updates the game status. It updates the powerups (bonus content)
 	}
 	else // if the key pressed is up or W, it moves the selected option up
 	{
-		if (dy > 0 && (ballY + 12 >= PADDLE_Y && ballY <= 664) &&
-			(ballX >= paddleX - 12 && ballX <= paddleX + 150)) {
+		if (dy > 0 && (ballY + BALL_SIZE >= PADDLE_Y && ballY <= (PADDLE_Y+PADDLE_HEIGHT)) &&
+			(ballX >= paddleX - BALL_SIZE && ballX <= paddleX + WIDE_PADDLE_WIDTH)) {
 
 			dy = -5;
 			ballY = 638;
@@ -1216,8 +1220,8 @@ void update() //updates the game status. It updates the powerups (bonus content)
 		gamestarted = true;
 		dx = 0;
 		dy = 0;
-		ballX = 294.f;
-		ballY = 638.f;
+		ballX = initial_ballX;
+		ballY = initial_ballY;
 	}
 }
 
