@@ -1154,12 +1154,12 @@ void update() //updates the game status. It updates the powerups (bonus content)
 		ballX = WIDTH-BALL_SIZE;
 	if (!wideactive) // if the wide paddle powerup is not active, it checks for collision with the normal paddle
 	{
-		if (dy > 0 && (ballY + BALL_SIZE >= PADDLE_Y && ballY <= (PADDLE_Y+PADDLE_HEIGHT)) && 
-			(ballX >= paddleX - BALL_SIZE && ballX <= paddleX + PADDLE_WIDTH))
+		if (dy > 0 && (ballY + BALL_RADIUS >= PADDLE_Y && ballY <= (PADDLE_Y+PADDLE_HEIGHT)) && 
+			(ballX >= paddleX - BALL_RADIUS && ballX <= paddleX + PADDLE_WIDTH))
 		{
 			dy = -5;
-			ballY = 638;
-			int part = (ballX + 6 - paddleX) * 4 / PADDLE_WIDTH;
+			ballY = initial_ballY;
+			int part = (ballX + BALL_RADIUS - paddleX) * 4 / PADDLE_WIDTH;
 
 			if (part < 0)
 				part = 0;
@@ -1177,8 +1177,8 @@ void update() //updates the game status. It updates the powerups (bonus content)
 	}
 	else // if the key pressed is up or W, it moves the selected option up
 	{
-		if (dy > 0 && (ballY + BALL_SIZE >= PADDLE_Y && ballY <= (PADDLE_Y+PADDLE_HEIGHT)) &&
-			(ballX >= paddleX - BALL_SIZE && ballX <= paddleX + WIDE_PADDLE_WIDTH)) {
+		if (dy > 0 && (ballY + BALL_RADIUS >= PADDLE_Y && ballY <= (PADDLE_Y+PADDLE_HEIGHT)) &&
+			(ballX >= paddleX - BALL_RADIUS && ballX <= paddleX + WIDE_PADDLE_WIDTH)) {
 
 			dy = -5;
 			ballY = 638;
