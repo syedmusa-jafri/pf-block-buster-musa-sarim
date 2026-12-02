@@ -597,8 +597,8 @@ void drawbricks(RenderWindow& window) {
 
 }
 void initialiseObjects() {
-	paddle.setPosition({ 250.f, PADDLE_Y });
-	ball.setPosition({ 294.f, 638.f });
+	paddle.setPosition({ initial_paddleX, PADDLE_Y });
+	ball.setPosition({ initial_ballX, initial_ballY });
 }
 void movePaddle() {
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) ||
@@ -647,8 +647,8 @@ bool brickcollision() //checks if the ball hits a brick and updates the brick ac
 	for (int i = 0; i < 2; i++) {
 		for (int j = 1; j >= 0; j--) {
 
-			int x = ballX + (12 * j);
-			int y = ballY + (12 * i);
+			int x = ballX + (BALL_SIZE * j);
+			int y = ballY + (BALL_SIZE * i);
 
 
 			if (y >= 100 && y < 300 &&
